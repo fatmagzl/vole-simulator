@@ -1,0 +1,26 @@
+STOP_REASON=HALT
+PC=0A
+STEPS=5
+R0=00
+R1=80
+R2=01
+R3=00
+R4=00
+R5=00
+R6=00
+R7=00
+R8=00
+R9=00
+RA=00
+RB=00
+RC=00
+RD=00
+RE=00
+RF=00
+# Degisen bellek hucreleri (bu testte yok; ornek: MEM_80=42)
+# Ciktilar (bu testte yok; ornek: OUTPUT_1=...)
+TRACE_1=Step 0001 | PC=00 | IR=217F | LOAD R1 <- 7F          | R1 <- 7F
+TRACE_2=Step 0002 | PC=02 | IR=2201 | LOAD R2 <- 01          | R2 <- 01
+TRACE_3=Step 0003 | PC=04 | IR=5112 | ADD R1 <- R1 + R2    | R1 <- 80 OVERFLOW
+TRACE_4=Step 0004 | PC=06 | IR=B00A | JUMP R0 == R0 -> 0A  | PC -> 0A
+TRACE_5=Step 0005 | PC=0A | IR=C000 | HALT                  | HALT at PC=0A
