@@ -1,0 +1,7 @@
+00: 2180 ; R1 <- 0x80
+02: 2200 ; R2 <- 0x00 (R0 ile eşitlik kontrolü için)
+04: 2302 ; R3 <- 0x02 (dönüş sayısı)
+06: A301 ; R3'ü 1 bit sağa döndür
+08: B20C ; R2 == R0 ise 0x0C adresine atla (döngü çıkışı)
+0A: B006 ; R0 == R0 ise 0x06 adresine geri dön
+0C: C000 ; HALT
