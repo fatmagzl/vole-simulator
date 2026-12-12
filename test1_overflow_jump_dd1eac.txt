@@ -1,8 +1,0 @@
-00: 2180 ; R1 <- 0x80
-02: 2202 ; R2 <- 0x02 (2 tur dönecek sayaç)
-04: 24FF ; R4 <- 0xFF (ikiye tümleyen ile -1)
-06: A101 ; R1'i 1 bit sağa döndür
-08: 5224 ; R2 <- R2 + (-1) (sayaç 1 azalır)
-0A: B20E ; R2 == R0 (0x00) ise 0x0E (HALT) adresine çık
-0C: B006 ; Değilse 0x06 adresine geri dön
-0E: C000 ; HALT
