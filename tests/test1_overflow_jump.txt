@@ -1,6 +1,8 @@
-00: 217F ; R1 <- 0x7F (+127)
-02: 2201 ; R2 <- 0x01 (+1)
-04: 5112 ; R1 <- R1 + R2 (0x7F + 0x01 = 0x80, taşma beklenir)
-06: B00A ; R0 == R0 ise 0x0A adresine atla
-08: 23FF ; Bu satır atlandığı için çalışmamalı
-0A: C000 ; HALT
+00: 2181 ; R1 <- 0x81 (1000_0001: LSB'nin MSB'ye sarım kenar durumu)
+02: 22FE ; R2 <- 0xFE (-2 ikiye tümleyen: 2 turluk döngü sayacı)
+04: 2301 ; R3 <- 0x01 (+1 artış sabiti)
+06: A101 ; R1'i 1 bit sağa döndür (1. tur: 0xC0, 2. tur: 0x60)
+08: 5223 ; R2 <- R2 + R3 (1. tur: 0xFF, 2. tur: 0x00)
+0A: B20E ; R2 == R0 (0x00) ise 0x0E (HALT) adresine atla
+0C: B006 ; R0 == R0 ise 0x06 adresine geri dön (döngü)
+0E: C000 ; HALT (halt_pc = 0E)
