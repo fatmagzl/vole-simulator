@@ -5,4 +5,4 @@
 08: 5223 ; R2 <- R2 + R3 (1. tur: 0xFF, 2. tur: 0x00)
 0A: B20E ; R2 == R0 (0x00) ise 0x0E (HALT) adresine atla
 0C: B006 ; R0 == R0 ise 0x06 adresine geri dön (döngü)
-0E: C000 ; HALT    
+0E: C000 ; HALT
