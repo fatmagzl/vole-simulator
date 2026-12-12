@@ -1,0 +1,6 @@
+00: 217F ; R1 <- 0x7F (+127)
+02: 2201 ; R2 <- 0x01 (+1)
+04: 5112 ; R1 <- R1 + R2 (0x7F + 0x01 = 0x80, taşma beklenir)
+06: B00A ; R0 == R0 ise 0x0A adresine atla
+08: 23FF ; Bu satır atlandığı için çalışmamalı
+0A: C000 ; HALT
