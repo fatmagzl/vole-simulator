@@ -1,5 +1,6 @@
 import argparse
 import sys
+from cpu import CPU
 from memory import bellek_olustur, dosyadan_yukle, hex_mi
 
 
@@ -16,37 +17,68 @@ def argumanlari_coz():
     parser = argparse.ArgumentParser(description="Vole makinesi çalıştırıcı")
     parser.add_argument("dosya", help="Program dosyası yolu")
     parser.add_argument(
+        "--trace",
+        action="store_true",
+        help="Her adımı izleme çıktısında göster",
+    )
+    parser.add_argument(
         "--start",
         type=hex_adres_tipi,
-        default="00",
+        default=0,
         help="Başlangıç adresi (2 haneli hex, varsayılan: 00)",
     )
     args = parser.parse_args()
-    return args.dosya, args.start
+    return args.dosya, args.start, args.trace
 
 
-def final_state_yazdir(pc, bellek, yazmaclar=None):
-    yazmaclar = yazmaclar or [0] * 16
+def degisen_bellek_yazdir(bellek, onceki_bellek):
+    print("CHANGED MEMORY:")
+    for adres, (eski, yeni) in enumerate(zip(onceki_bellek, bellek)):
+        if eski != yeni:
+            print(f"{adres:02X}: {yeni:02X}")
 
+
+def son_durumu_yazdir(sayac, bellek, kayitlar=None, eski_bellek=None, sebep="HALT"):
+    kayitlar = kayitlar or [0] * 16
     print("FINAL STATE")
-    print(f"PC: {pc:02X}")
-    print("REGISTERS:", " ".join(f"R{i:X}={val:02X}" for i, val in enumerate(yazmaclar)))
-    print("MEMORY:")
-    for i in range(0, len(bellek), 16):
-        bayt_metni = " ".join(f"{b:02X}" for b in bellek[i : i + 16])
-        print(f"{i:02X}: {bayt_metni}")
+    print(f"PC: {sayac:02X}")
+    print(f"REASON: {sebep}")
+    kayit_metni = " ".join(f"R{i:X}={deger:02X}" for i, deger in enumerate(kayitlar))
+    print(f"REGISTERS: {kayit_metni}")
+    if eski_bellek is not None:
+        degisen_bellek_yazdir(bellek, eski_bellek)
 
 
-def main():
-    dosya_yolu, pc = argumanlari_coz()
+def baslat():
+    dosya_yolu, sayac, izle = argumanlari_coz()
     bellek = bellek_olustur()
+    basarili, hatalar = dosyadan_yukle(dosya_yolu, bellek)
+    if not basarili:
+        for hata in hatalar:
+            print(hata)
+        return
 
-    yuklendi, hatalar = dosyadan_yukle(dosya_yolu, bellek)
-    if not yuklendi:
-        sys.exit("\n".join(hatalar))
+    eski_bellek = bellek.copy()
+    islemci = CPU(memory=bellek, start_pc=sayac)
 
-    final_state_yazdir(pc, bellek)
+    while islemci.step():
+        if izle:
+            print(islemci.format_trace())
+
+    # HALT, INVALID INSTRUCTION, FLOAT OVERFLOW veya STEP LIMIT REACHED gibi
+    # son adimda duran durumlarda izleme aciksa son adimi da yazdir
+    if izle and islemci.steps > 0:
+        print(islemci.format_trace())
+
+    sebep = islemci.stop_reason or "CPU_BEKLENIYOR"
+    son_durumu_yazdir(
+        islemci.pc,
+        bellek,
+        kayitlar=islemci.registers,
+        eski_bellek=eski_bellek,
+        sebep=sebep,
+    )
 
 
 if __name__ == "__main__":
-    main()
+    baslat()
