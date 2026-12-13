@@ -1,0 +1,28 @@
+STOP_REASON=INVALID INSTRUCTION
+PC=0C
+STEPS=7
+R0=00
+R1=A5
+R2=3C
+R3=BD
+R4=24
+R5=99
+R6=A5
+R7=00
+R8=00
+R9=00
+RA=00
+RB=00
+RC=00
+RD=00
+RE=00
+RF=00
+# Bellek: değişen hücre yok
+# Çıktı: yok
+TRACE_1=Step 0001 | PC=00 | IR=21A5 | LOAD R1 <- A5         | R1 <- A5
+TRACE_2=Step 0002 | PC=02 | IR=223C | LOAD R2 <- 3C         | R2 <- 3C
+TRACE_3=Step 0003 | PC=04 | IR=4016 | MOVE R6 <- R1         | R6 <- A5
+TRACE_4=Step 0004 | PC=06 | IR=7312 | OR R3 <- R1 | R2      | R3 <- BD
+TRACE_5=Step 0005 | PC=08 | IR=8412 | AND R4 <- R1 & R2     | R4 <- 24
+TRACE_6=Step 0006 | PC=0A | IR=9512 | XOR R5 <- R1 ^ R2     | R5 <- 99
+TRACE_7=Step 0007 | PC=0C | IR=0000 | INVALID INSTRUCTION   | INVALID INSTRUCTION at PC=0C
