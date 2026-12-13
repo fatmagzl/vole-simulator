@@ -1,0 +1,8 @@
+
+
+00: 2178 ; R1 <- 0x78 (sign=0, exp=3 [111], mantissa=1000)
+02: 2278 ; R2 <- 0x78 (sign=0, exp=3 [111], mantissa=1000)
+04: 6312 ; R3 <- R1 + R2 (FADD -> max_exp 4 olur (> 3) ve OverflowError tetiklenir)
+06: C000 ; HALT (Overflow oluşmazsa normal akışta programı durdurur)
+
+
