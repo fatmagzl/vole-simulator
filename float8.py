@@ -16,7 +16,7 @@ def get_mantissa(bits):
 
 
 def is_zero(bits):
-    # Özel sıfır bit dizisini kontrol eder
+    # sıfır bit dizisini kontrol eder
     return bits == "00000000"
 
 
