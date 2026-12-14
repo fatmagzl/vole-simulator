@@ -72,7 +72,7 @@ def baslat():
 
     sebep = islemci.stop_reason or "CPU_BEKLENIYOR"
     son_durumu_yazdir(
-        islemci.pc,
+        islemci.halt_pc if islemci.halt_pc is not None else islemci.pc,
         bellek,
         kayitlar=islemci.registers,
         eski_bellek=eski_bellek,
