@@ -1,0 +1,26 @@
+STOP_REASON=FLOAT OVERFLOW
+PC=06
+STEPS=3
+
+R0=00
+R1=78
+R2=78
+R3=00
+R4=00
+R5=00
+R6=00
+R7=00
+R8=00
+R9=00
+RA=00
+RB=00
+RC=00
+RD=00
+RE=00
+RF=00
+
+# Degisen bellek hucreleri
+TRACE_1=Step 0001 | PC=00 | IR=2178 | LOAD R1 <- 78          | R1 <- 78
+TRACE_2=Step 0002 | PC=02 | IR=2278 | LOAD R2 <- 78          | R2 <- 78
+TRACE_3=Step 0003 | PC=04 | IR=6312 | FADD R3 <- R1 + R2     | FLOAT OVERFLOW at PC=04
+

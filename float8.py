@@ -16,7 +16,7 @@ def get_mantissa(bits):
 
 
 def is_zero(bits):
-    # Özel sıfır bit dizisini kontrol eder
+    # sıfır bit dizisini kontrol eder
     return bits == "00000000"
 
 
@@ -36,6 +36,7 @@ def encode_fields(sign, exponent, mantissa):
     encoded_exponent = exponent + 4
     encoded_exponent_bits = format(encoded_exponent, "03b")
     return sign + encoded_exponent_bits + mantissa
+
 
 
 def add_float8(a, b):
@@ -98,3 +99,18 @@ def add_float8(a, b):
         raise OverflowError(f"Float8 exponent overflow: max_exp={max_exp} (> 3)")
 
     return encode_fields(sign, max_exp, mantissa_bits)
+
+def float8_to_decimal(bits):
+    if is_zero(bits):
+        return 0.0
+
+    sign, exponent, mantissa = decode_fields(bits)
+
+    mantissa_value = int(mantissa, 2)
+    actual_exponent = exponent
+
+    magnitude = (mantissa_value / 16.0) * (2 ** actual_exponent)
+    value = -magnitude if sign == "1" else magnitude
+
+    return value
+

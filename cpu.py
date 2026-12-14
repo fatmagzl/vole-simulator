@@ -16,6 +16,7 @@ class CPU:
         self.halt_pc = None
         self.last_pc = None
         self.last_change = ""
+        self.output = []
 
     def decode(self, ir: int) -> dict:
         return {
@@ -75,6 +76,16 @@ class CPU:
             return self.memory.read(addr) & 0xFF
         return self.memory[addr] & 0xFF
 
+    def _write_byte(self, addr: int, val: int):
+        a = addr & 0xFF
+        v = val & 0xFF
+        if self.memory is None:
+            return
+        if hasattr(self.memory, "write"):
+            self.memory.write(a, v)
+        else:
+            self.memory[a] = v
+
     def _write_reg(self, reg: int, val: int):
         self.registers[reg & 0xF] = val & 0xFF
 
@@ -111,10 +122,19 @@ class CPU:
             self.stop_reason = "INVALID INSTRUCTION"
             self.last_change = f"INVALID INSTRUCTION at PC={self.last_pc:02X}"
             return False
+        elif op == 0x1:
+            dst = r & 0xF
+            val = self._read_byte(xy) & 0xFF
+            self._write_reg(dst, val)
+            self.last_change = f"R{dst:X} <- {val:02X}"
         elif op == 0x2:
             dst = r & 0xF
             self._write_reg(dst, xy)
             self.last_change = f"R{dst:X} <- {self.registers[dst]:02X}"
+        elif op == 0x3:
+            val = self.registers[r & 0xF] & 0xFF
+            self._write_byte(xy, val)
+            self.last_change = f"[{xy:02X}] <- {val:02X}"
         elif op == 0x4:
             dst = t & 0xF
             self._write_reg(dst, self.registers[s])
@@ -176,6 +196,38 @@ class CPU:
             self.stop_reason = "HALT"
             self.last_change = f"HALT at PC={self.last_pc:02X}"
             return False
+        elif op == 0xD:
+            dst = r & 0xF
+            addr = self.registers[s] & 0xFF
+            val = self._read_byte(addr) & 0xFF
+            self._write_reg(dst, val)
+            self.last_change = f"R{dst:X} <- {val:02X}"
+        elif op == 0xE:
+            addr = self.registers[s] & 0xFF
+            val = self.registers[r & 0xF] & 0xFF
+            self._write_byte(addr, val)
+            self.last_change = f"[{addr:02X}] <- {val:02X}"
+        elif op == 0xF:
+            dst = r & 0xF
+            mode = x & 0xF
+            val = self.registers[dst] & 0xFF
+            if mode == 0x0:
+                out_str = f"{val:02X}"
+                self.output.append(out_str)
+                self.last_change = f"PRINT R{dst:X} (HEX) -> {out_str}"
+            elif mode == 0x1:
+                signed_val = val - 0x100 if (val & 0x80) else val
+                out_str = str(signed_val)
+                self.output.append(out_str)
+                self.last_change = f"PRINT R{dst:X} (DEC) -> {out_str}"
+            elif mode == 0x2:
+                out_str = chr(val)
+                self.output.append(out_str)
+                self.last_change = f"PRINT R{dst:X} (ASCII) -> {out_str!r}"
+            elif mode == 0x3:
+                self.last_change = f"PRINT R{dst:X} (FLOAT8 pending float8 decoder)"
+            else:
+                self.last_change = f"INVALID PRINT MODE {mode:X} at PC={self.last_pc:02X}"
         else:
             self.last_change = "unhandled in CPU"
 
