@@ -1,0 +1,6 @@
+00: 2148 ; R1 <- 0x48 (Float8: sign=0, exp=0 [100], mantissa=1000)
+02: 2248 ; R2 <- 0x48 (Float8: sign=0, exp=0 [100], mantissa=1000)
+04: 6312 ; R3 <- R1 + R2 (FADD -> 0x58)
+06: 2405 ; R4 <- 0x05
+08: 5442 ; R4 <- R4 + R2 (0x05 + 0x48 = 0x4D)
+0A: C000 ; HALT
