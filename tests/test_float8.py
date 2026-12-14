@@ -1,6 +1,7 @@
 
 import pytest
 from float8 import add_float8
+from float8 import add_float8, float8_to_decimal
 
 def test_add_same_number():
     assert add_float8("00111100", "00111100") == "01001100"
@@ -38,3 +39,14 @@ def test_float_underflow():
 
 def test_mantissa_truncation():
     assert add_float8("01001001", "00111001") == "01001101"
+
+def test_float8_to_decimal_zero():
+    assert float8_to_decimal("00000000") == 0.0
+
+
+def test_float8_to_decimal_positive():
+    assert float8_to_decimal("01001100") == 0.75
+
+
+def test_float8_to_decimal_negative():
+    assert float8_to_decimal("11001100") == -0.75

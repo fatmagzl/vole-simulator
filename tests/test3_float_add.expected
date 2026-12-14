@@ -1,0 +1,26 @@
+STOP_REASON=HALT
+PC=08
+STEPS=4
+
+R0=00   
+R1=48
+R2=48
+R3=58
+R4=00
+R5=00
+R6=00
+R7=00
+R8=00
+R9=00
+RA=00
+RB=00
+RC=00
+RD=00
+RE=00
+RF=00
+
+# Degisen bellek hucreleri
+TRACE_1=Step 0001 | PC=00 | IR=2148 | LOAD R1 <- 48          | R1 <- 48
+TRACE_2=Step 0002 | PC=02 | IR=2248 | LOAD R2 <- 48          | R2 <- 48
+TRACE_3=Step 0003 | PC=04 | IR=6312 | FADD R3 <- R1 + R2     | R3 <- 58
+TRACE_4=Step 0004 | PC=06 | IR=C000 | HALT                   | HALT at PC=06
