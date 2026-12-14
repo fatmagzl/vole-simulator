@@ -1,4 +1,4 @@
-from float8 import add_float8
+from float8 import add_float8, float8_to_decimal
 
 
 class CPU:
@@ -61,7 +61,17 @@ class CPU:
             return f"LOAD R{r:X} <- [R{s:X}]"
         if op == 0xE:
             return f"STORE [R{s:X}] <- R{r:X}"
-        return f"PRINT R{r:X}, {x:X}"
+        if op == 0xF:
+            mode = x & 0xF
+            mode_names = {
+                0x0: "HEX",
+                0x1: "DEC",
+                0x2: "ASCII",
+                0x3: "FLOAT8",
+            }
+            mode_label = mode_names.get(mode, f"INVALID MODE {mode:X}")
+            return f"PRINT R{r:X} ({mode_label})"
+        return "INVALID INSTRUCTION"
 
     def format_trace(self) -> str:
         pc_str = f"{self.last_pc:02X}" if self.last_pc is not None else "--"
@@ -93,13 +103,6 @@ class CPU:
         if self.halted:
             return False
 
-        if self.steps >= self.MAX_STEPS:
-            self.halted = True
-            self.halt_pc = self.pc & 0xFF
-            self.stop_reason = "STEP LIMIT REACHED"
-            self.last_change = "STEP LIMIT REACHED"
-            return False
-
         self.steps += 1
         self.last_overflow = False
         self.last_change = ""
@@ -121,7 +124,6 @@ class CPU:
             self.halt_pc = self.last_pc
             self.stop_reason = "INVALID INSTRUCTION"
             self.last_change = f"INVALID INSTRUCTION at PC={self.last_pc:02X}"
-            return False
         elif op == 0x1:
             dst = r & 0xF
             val = self._read_byte(xy) & 0xFF
@@ -137,12 +139,12 @@ class CPU:
             self.last_change = f"[{xy:02X}] <- {val:02X}"
         elif op == 0x4:
             dst = t & 0xF
-            self._write_reg(dst, self.registers[s])
+            self._write_reg(dst, self.registers[s & 0xF])
             self.last_change = f"R{dst:X} <- {self.registers[dst]:02X}"
         elif op == 0x5:
             dst = r & 0xF
-            a = self.registers[s] & 0xFF
-            b = self.registers[t] & 0xFF
+            a = self.registers[s & 0xF] & 0xFF
+            b = self.registers[t & 0xF] & 0xFF
             total = (a + b) & 0xFF
             self.last_overflow = (((a ^ total) & (b ^ total)) & 0x80) != 0
             self._write_reg(dst, total)
@@ -150,8 +152,8 @@ class CPU:
             self.last_change = f"R{dst:X} <- {self.registers[dst]:02X}{ovf_tag}"
         elif op == 0x6:
             dst = r & 0xF
-            bits_s = format(self.registers[s] & 0xFF, "08b")
-            bits_t = format(self.registers[t] & 0xFF, "08b")
+            bits_s = format(self.registers[s & 0xF] & 0xFF, "08b")
+            bits_t = format(self.registers[t & 0xF] & 0xFF, "08b")
             try:
                 res_bits = add_float8(bits_s, bits_t)
             except OverflowError:
@@ -159,20 +161,20 @@ class CPU:
                 self.halt_pc = self.last_pc
                 self.stop_reason = "FLOAT OVERFLOW"
                 self.last_change = f"FLOAT OVERFLOW at PC={self.last_pc:02X}"
-                return False
-            self._write_reg(dst, int(res_bits, 2))
-            self.last_change = f"R{dst:X} <- {self.registers[dst]:02X}"
+            else:
+                self._write_reg(dst, int(res_bits, 2))
+                self.last_change = f"R{dst:X} <- {self.registers[dst]:02X}"
         elif op == 0x7:
             dst = r & 0xF
-            self._write_reg(dst, self.registers[s] | self.registers[t])
+            self._write_reg(dst, self.registers[s & 0xF] | self.registers[t & 0xF])
             self.last_change = f"R{dst:X} <- {self.registers[dst]:02X}"
         elif op == 0x8:
             dst = r & 0xF
-            self._write_reg(dst, self.registers[s] & self.registers[t])
+            self._write_reg(dst, self.registers[s & 0xF] & self.registers[t & 0xF])
             self.last_change = f"R{dst:X} <- {self.registers[dst]:02X}"
         elif op == 0x9:
             dst = r & 0xF
-            self._write_reg(dst, self.registers[s] ^ self.registers[t])
+            self._write_reg(dst, self.registers[s & 0xF] ^ self.registers[t & 0xF])
             self.last_change = f"R{dst:X} <- {self.registers[dst]:02X}"
         elif op == 0xA:
             dst = r & 0xF
@@ -183,7 +185,7 @@ class CPU:
             self._write_reg(dst, val)
             self.last_change = f"R{dst:X} <- {self.registers[dst]:02X}"
         elif op == 0xB:
-            jumped = (self.registers[r] & 0xFF) == (self.registers[0] & 0xFF)
+            jumped = (self.registers[r & 0xF] & 0xFF) == (self.registers[0] & 0xFF)
             if jumped:
                 target = xy & 0xFF
                 self.pc = target
@@ -195,16 +197,18 @@ class CPU:
             self.halt_pc = self.last_pc
             self.stop_reason = "HALT"
             self.last_change = f"HALT at PC={self.last_pc:02X}"
-            return False
         elif op == 0xD:
             dst = r & 0xF
-            addr = self.registers[s] & 0xFF
+            src = s & 0xF
+            addr = self.registers[src] & 0xFF
             val = self._read_byte(addr) & 0xFF
             self._write_reg(dst, val)
             self.last_change = f"R{dst:X} <- {val:02X}"
         elif op == 0xE:
-            addr = self.registers[s] & 0xFF
-            val = self.registers[r & 0xF] & 0xFF
+            src = s & 0xF
+            reg_idx = r & 0xF
+            addr = self.registers[src] & 0xFF
+            val = self.registers[reg_idx] & 0xFF
             self._write_byte(addr, val)
             self.last_change = f"[{addr:02X}] <- {val:02X}"
         elif op == 0xF:
@@ -225,10 +229,50 @@ class CPU:
                 self.output.append(out_str)
                 self.last_change = f"PRINT R{dst:X} (ASCII) -> {out_str!r}"
             elif mode == 0x3:
-                self.last_change = f"PRINT R{dst:X} (FLOAT8 pending float8 decoder)"
+                f8_val = float8_to_decimal(format(val, "08b"))
+                out_str = str(f8_val)
+                self.output.append(out_str)
+                self.last_change = f"PRINT R{dst:X} (FLOAT8) -> {out_str}"
             else:
+                self.halted = True
+                self.halt_pc = self.last_pc
+                self.stop_reason = "INVALID PRINT MODE"
                 self.last_change = f"INVALID PRINT MODE {mode:X} at PC={self.last_pc:02X}"
         else:
             self.last_change = "unhandled in CPU"
 
-        return True
+        if not self.halted and self.steps >= self.MAX_STEPS:
+            self.halted = True
+            self.halt_pc = self.last_pc
+            self.stop_reason = "STEP LIMIT REACHED"
+            self.last_change = (
+                f"{self.last_change} | STEP LIMIT REACHED"
+                if self.last_change
+                else "STEP LIMIT REACHED"
+            )
+
+        return not self.halted
+
+    def run(self, max_steps: int | None = None) -> list[str]:
+        limit = self.MAX_STEPS if max_steps is None else max_steps
+        trace_lines: list[str] = []
+
+        while not self.halted and self.steps < limit:
+            cont = self.step()
+            trace_lines.append(self.format_trace())
+            if not cont:
+                break
+
+        if not self.halted and self.steps >= limit:
+            self.halted = True
+            self.halt_pc = self.last_pc
+            self.stop_reason = "STEP LIMIT REACHED"
+            if trace_lines and "STEP LIMIT REACHED" not in trace_lines[-1]:
+                self.last_change = (
+                    f"{self.last_change} | STEP LIMIT REACHED"
+                    if self.last_change
+                    else "STEP LIMIT REACHED"
+                )
+                trace_lines[-1] = self.format_trace()
+
+        return trace_lines
