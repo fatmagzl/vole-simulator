@@ -61,14 +61,30 @@ def baslat():
     eski_bellek = bellek.copy()
     islemci = CPU(memory=bellek, start_pc=sayac)
 
-    while islemci.step():
-        if izle:
-            print(islemci.format_trace())
+   
+    trace_satirlari = []
 
-    # HALT, INVALID INSTRUCTION, FLOAT OVERFLOW veya STEP LIMIT REACHED gibi
-    # son adimda duran durumlarda izleme aciksa son adimi da yazdir
-    if izle and islemci.steps > 0:
-        print(islemci.format_trace())
+    while True:
+        devam = islemci.step()
+
+        if izle:
+            trace_satirlari.append(islemci.format_trace())
+
+        if not devam:
+            break
+
+    # Once programin OUTPUT bolumunu yazdir
+    if islemci.output:
+        print("OUTPUT:")
+        for cikti in islemci.output:
+            print(f"  {cikti}")
+
+    # Trace istenmisse butun adimlari yazdir
+    if izle:
+        print("TRACE:")
+        for satir in trace_satirlari:
+            print(satir)
+
 
     sebep = islemci.stop_reason or "CPU_BEKLENIYOR"
     son_durumu_yazdir(
