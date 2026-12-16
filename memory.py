@@ -69,9 +69,9 @@ def satirlari_yukle(satirlar, bellek):
 
 def dosyadan_yukle(dosya_yolu, bellek):
     try:
-        with open(dosya_yolu, "r", encoding="utf-8") as dosya:
+        with open(dosya_yolu, "r", encoding="utf-8-sig") as dosya:
             return satirlari_yukle(dosya, bellek)
-    except OSError:
+    except (OSError, UnicodeDecodeError):
         return False, [f"Dosya açılamadı: {dosya_yolu}"]
 
 
