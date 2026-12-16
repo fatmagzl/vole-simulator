@@ -1,0 +1,27 @@
+STOP_REASON=HALT
+PC=0A
+STEPS=6
+R0=00
+R1=0A
+R2=05
+R3=0F
+R4=0F
+R5=00
+R6=00
+R7=00
+R8=00
+R9=00
+RA=00
+RB=00
+RC=00
+RD=00
+RE=00
+RF=00
+# Degisen bellek hucreleri
+20: 0F
+TRACE_1=Step 0001 | PC=00 | IR=210A | LOAD R1 <- 0A          | R1 <- 0A
+TRACE_2=Step 0002 | PC=02 | IR=2205 | LOAD R2 <- 05          | R2 <- 05
+TRACE_3=Step 0003 | PC=04 | IR=5312 | ADD R3 <- R1 + R2      | R3 <- 0F
+TRACE_4=Step 0004 | PC=06 | IR=3320 | STORE [20] <- R3       | [20] <- 0F
+TRACE_5=Step 0005 | PC=08 | IR=1420 | LOAD R4 <- [20]        | R4 <- 0F
+TRACE_6=Step 0006 | PC=0A | IR=C000 | HALT                   | HALT at PC=0A
